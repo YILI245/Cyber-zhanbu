@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>周易·文王序 64 卦（起卦 + 卦辞简版）</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #0b1b2b;
+    --fg: #e7f0f9;
+    --accent: #3fb3ff;
+    --muted: #8aa7c7;
+    --line: #e7f0f9;
+    --yin: #0b1b2b;
+    --yang: #e7f0f9;
+    --box: #14324d;
+  }
+
+  body { font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+         margin:0; background:linear-gradient(180deg,#081524,#0c2238 60%,#0c2238); color:var(--fg);}
+  header { padding:14px 20px; border-bottom:1px solid #1e3a57;}
+  h1 { margin:0 0 6px; font-size:20px; }
+  .sub { color:var(--muted); font-size:13px;}
+  main { padding:16px 20px 80px;}
+  .controls { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:12px;}
+  button { background:var(--accent); color:#041522; border:none; padding:10px 14px; border-radius:8px; font-weight:600; cursor:pointer; }
+  button.secondary { background:#163654; color:var(--fg); border:1px solid #2b567d; }
+  button:focus-visible { outline:2px solid #b9d9ff; outline-offset:2px; }
+  .hint { color:var(--muted); font-size:12px; }
+  .wrap { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  .card { background:#102a43; border:1px solid #184161; border-radius:12px; padding:12px; }
+  .card h2 { margin:0 0 8px; font-size:18px;}
+  .hex-row { display:flex; gap:16px; align-items:center; }
+  .hex-char { font-size:48px; line-height:1; }
+  .lines { display:flex; flex-direction:column; gap:6px; }
+  .line { width:180px; height:16px; background:var(--box); border-radius:2px; position:relative; }
+  .line::before, .line::after { content:""; position:absolute; top:3px; height:10px; background:var(--line); }
+  .line.yang::before { left:4px; right:4px; }
+  .line.yin::before { left:4px; width:72px; }
+  .line.yin::after { right:4px; width:72px; }
+  .meta { font-size:13px; color:var(--muted); }
+  .grid { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:8px; }
+  .kv { background:#0f2439; border:1px solid #1b4466; border-radius:10px; padding:8px 10px; }
+  .kv b { color:#b9d9ff; }
+  .judg { margin-top:8px; font-size:14px; line-height:1.6; }
+  .panel { margin-top:12px; }
+  .inputs { display:grid; grid-template-columns: repeat(6, 1fr); gap:8px; }
+  .inputs input { width:100%; padding:8px; border-radius:8px; border:1px solid #2b567d; background:#0e2236; color:var(--fg); text-align:center; }
+  .inputs input:focus-visible { outline:2px solid #b9d9ff; outline-offset:2px; }
+  .status { margin-top:8px; font-size:12px; color:var(--muted); min-height:1.4em; }
+  .status.error { color:#ffb4b4; }
+  .foot { position:fixed; inset:auto 0 0 0; padding:10px 20px; background:#0d2033; border-top:1px solid #1c3b59; display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted);}
+  .src a { color:#88c8ff; text-decoration:none; }
+  .src a:hover { text-decoration:underline; }
+</style>
+</head>
+<body>
+<header>
+  <h1>周易 · 文王序 64 卦（本地单文件）</h1>
+  <div class="sub">三枚铜钱法起卦 · 本卦/变卦 · 上下卦与简版卦辞原文</div>
+</header>
+
+<main>
+  <div class="controls">
+    <button id="btn-cast" type="button">三枚铜钱起卦</button>
+    <button id="btn-reset" type="button" class="secondary">清空</button>
+    <span class="hint">行规：每爻自下而上累投 6 次；老阴=6、少阳=7、少阴=8、老阳=9。动爻变：6→阳、9→阴。</span>
+  </div>
+
+  <div class="panel">
+    <div class="inputs" id="manual-inputs" aria-label="手动录入六爻（下→上）" role="group">
+      <!-- 6 个输入框：自下而上 -->
+    </div>
+    <div style="margin-top:8px;">
+      <button id="btn-apply" type="button" class="secondary">按当前六爻生成</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="wrap">
+    <section class="card" id="primary">
+      <h2>本卦</h2>
+      <div class="hex-row">
+        <div class="hex-char" id="hex-char-prim">—</div>
+        <div class="lines" id="lines-prim"></div>
+      </div>
+      <div class="grid" style="margin-top:8px;">
+        <div class="kv"><b>编号</b>：<span id="num-prim">—</span></div>
+        <div class="kv"><b>卦名</b>：<span id="name-prim">—</span></div>
+        <div class="kv"><b>上卦</b>：<span id="upper-prim">—</span></div>
+        <div class="kv"><b>下卦</b>：<span id="lower-prim">—</span></div>
+      </div>
+      <div class="judg"><b>卦辞</b>：<span id="judg-prim">—</span></div>
+      <div class="meta" id="meta-prim"></div>
+    </section>
+
+    <section class="card" id="relating">
+      <h2>变卦</h2>
+      <div class="hex-row">
+        <div class="hex-char" id="hex-char-rel">—</div>
+        <div class="lines" id="lines-rel"></div>
+      </div>
+      <div class="grid" style="margin-top:8px;">
+        <div class="kv"><b>编号</b>：<span id="num-rel">—</span></div>
+        <div class="kv"><b>卦名</b>：<span id="name-rel">—</span></div>
+        <div class="kv"><b>上卦</b>：<span id="upper-rel">—</span></div>
+        <div class="kv"><b>下卦</b>：<span id="lower-rel">—</span></div>
+      </div>
+      <div class="judg"><b>卦辞</b>：<span id="judg-rel">—</span></div>
+      <div class="meta" id="meta-rel"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div>© 周易原文为公有领域；此页面离线可用，无需网络。</div>
+  <div class="src">参考：<a href="https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93" target="_blank" rel="noreferrer">维基文库·周易</a> | <a href="https://zh.wikipedia.org/zh-hans/%E5%91%A8%E6%98%93%E5%85%AD%E5%8D%81%E5%9B%9B%E5%8D%A6%E5%88%97%E8%A1%A8" target="_blank" rel="noreferrer">维基百科·六十四卦列表</a></div>
+</footer>
+
+<script>
+/** ============================================================
+ *  周易 · 文王序 64 卦（纯前端）
+ *  - 三枚铜钱法：每次三枚，背=2、面=3，总和→6/7/8/9
+ *  - 6/7/8/9 含义：老阴=6(动)，少阳=7(静)，少阴=8(静)，老阳=9(动)
+ *  - 卦线自下而上；变卦：6→阳，9→阴，其余不变
+ *  - 八卦二进制：坤000 艮001 坎010 巽011 震100 离101 兑110 乾111
+ *  - 文王序映射：由上卦×下卦组合表→编号+卦名（参考速查表）
+ * ============================================================ */
+
+/* 八卦二进制 → 名称与符号（底→顶 三位） */
+const TRIGRAM_BITS_TO_NAME = {
+  "000": "坤", "001": "艮", "010": "坎", "011": "巽",
+  "100": "震", "101": "离", "110": "兑", "111": "乾"
+};
+
+/* 文王序：上卦-下卦 → 编号与卦名（64全覆盖） */
+const UPLOW_TO_NUM_NAME = {
+  "乾-乾":[1,"乾"], "坤-坤":[2,"坤"], "坎-震":[3,"屯"], "艮-坎":[4,"蒙"],
+  "坎-乾":[5,"需"], "乾-坎":[6,"讼"], "坤-坎":[7,"师"], "坎-坤":[8,"比"],
+  "巽-乾":[9,"小畜"], "乾-兑":[10,"履"], "坤-乾":[11,"泰"], "乾-坤":[12,"否"],
+  "乾-离":[13,"同人"], "离-乾":[14,"大有"], "坤-艮":[15,"谦"], "震-坤":[16,"豫"],
+  "兑-震":[17,"随"], "艮-巽":[18,"蛊"], "坤-兑":[19,"临"], "巽-坤":[20,"观"],
+  "离-震":[21,"噬嗑"], "艮-离":[22,"贲"], "艮-坤":[23,"剥"], "坤-震":[24,"复"],
+  "乾-震":[25,"无妄"], "艮-乾":[26,"大畜"], "艮-震":[27,"颐"], "兑-巽":[28,"大过"],
+  "坎-坎":[29,"坎"], "离-离":[30,"离"], "兑-艮":[31,"咸"], "震-巽":[32,"恒"],
+  "乾-艮":[33,"遁"], "震-乾":[34,"大壮"], "离-坤":[35,"晋"], "坤-离":[36,"明夷"],
+  "巽-离":[37,"家人"], "离-兑":[38,"睽"], "坎-艮":[39,"蹇"], "震-坎":[40,"解"],
+  "艮-兑":[41,"损"], "巽-震":[42,"益"], "兑-乾":[43,"夬"], "乾-巽":[44,"姤"],
+  "兑-坤":[45,"萃"], "坤-巽":[46,"升"], "兑-坎":[47,"困"], "坎-巽":[48,"井"],
+  "兑-离":[49,"革"], "离-巽":[50,"鼎"], "震-震":[51,"震"], "艮-艮":[52,"艮"],
+  "巽-艮":[53,"渐"], "震-兑":[54,"归妹"], "震-离":[55,"丰"], "离-艮":[56,"旅"],
+  "巽-巽":[57,"巽"], "兑-兑":[58,"兑"], "巽-坎":[59,"涣"], "坎-兑":[60,"节"],
+  "巽-兑":[61,"中孚"], "震-艮":[62,"小过"], "坎-离":[63,"既济"], "离-坎":[64,"未济"]
+};
+
+/* 简版“卦辞”原文（公有领域；仅《经》中每卦卦辞），来源：维基文库《周易》 */
+const JUDGMENTS = {
+  1:"乾：元，亨，利，贞。",
+  2:"坤：元亨，利牝马之贞。君子有攸往，先迷后得主。利西南得朋，东北丧朋。安贞吉。",
+  3:"屯：元亨利贞。勿用有攸往。利建侯。",
+  4:"蒙：亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。",
+  5:"需：有孚，光亨，贞吉。利涉大川。",
+  6:"讼：有孚，窒惕，中吉。终凶。利见大人。不利涉大川。",
+  7:"师：贞，丈人吉，无咎。",
+  8:"比：吉。原筮，元永贞，无咎。不宁方来，后夫凶。",
+  9:"小畜：亨。密云不雨。自我西郊。",
+  10:"履：履虎尾，不咥人，亨。",
+  11:"泰：小往大来，吉亨。",
+  12:"否：否之匪人，不利君子贞。大往小来。",
+  13:"同人：同人于野，亨。利涉大川。利君子贞。",
+  14:"大有：元亨。",
+  15:"谦：亨。君子有终。",
+  16:"豫：利建侯，行师。",
+  17:"随：元亨利贞，无咎。",
+  18:"蛊：元亨。利涉大川。先甲三日，后甲三日。",
+  19:"临：元亨利贞。至于八月有凶。",
+  20:"观：盥而不荐。有孚顒若。",
+  21:"噬嗑：亨。利用狱。",
+  22:"贲：亨。小利有攸往。",
+  23:"剥：不利有攸往。",
+  24:"复：亨。出入无疾。朋来无咎。反复其道，七日来复。利有攸往。",
+  25:"无妄：元亨利贞。其匪正有眚。不利有攸往。",
+  26:"大畜：利贞。不家食吉。利涉大川。",
+  27:"颐：贞吉。观颐，自求口实。",
+  28:"大过：栋桡。利有攸往。亨。",
+  29:"坎：习坎。有孚。维心亨。行有尚。",
+  30:"离：利贞。亨。畜牝牛吉。",
+  31:"咸：亨。利贞。取女吉。",
+  32:"恒：亨。无咎。利贞。利有攸往。",
+  33:"遁：亨。小利贞。",
+  34:"大壮：利贞。",
+  35:"晋：康侯用锡马蕃庶。昼日三接。",
+  36:"明夷：利艰贞。",
+  37:"家人：利女贞。",
+  38:"睽：小事吉。",
+  39:"蹇：利西南。不利东北。利见大人。贞吉。",
+  40:"解：利西南。无所往，其来复吉。有攸往，夙吉。",
+  41:"损：有孚。元吉。无咎。可贞。利有攸往。",
+  42:"益：利有攸往。利涉大川。",
+  43:"夬：扬于王庭。孚号有厉。告自邑。不利即戎。利有攸往。",
+  44:"姤：女壮。勿用取女。",
+  45:"萃：亨。王假有庙。利见大人。亨。利涉大川。",
+  46:"升：元亨。用见大人。勿恤。南征吉。",
+  47:"困：亨。贞大人吉。无咎。有言不信。",
+  48:"井：改邑不改井。无丧无得。往来井井。汔至亦未繘井。羸其瓶。凶。",
+  49:"革：己日乃孚。元亨利贞。悔亡。",
+  50:"鼎：元吉。亨。",
+  51:"震：亨。震来虩虩。笑言哑哑。震惊百里。不丧匕鬯。",
+  52:"艮：艮其背。不获其身。行其庭。不见其人。无咎。",
+  53:"渐：女归吉。利贞。",
+  54:"归妹：征凶。无攸利。",
+  55:"丰：亨。王假之。勿忧。宜日中。",
+  56:"旅：小亨。旅贞吉。",
+  57:"巽：小亨。利攸往。利见大人。",
+  58:"兑：亨。利贞。",
+  59:"涣：亨。王假有庙。利涉大川。利贞。",
+  60:"节：亨。苦节不可贞。",
+  61:"中孚：豚鱼吉。利涉大川。利贞。",
+  62:"小过：亨。利贞。可小事，不可大事。飞鸟遗之音。不宜上宜下。大吉。",
+  63:"既济：亨小。利贞。初吉终乱。",
+  64:"未济：亨。小狐汔济，濡其尾。无攸利。"
+};
+
+const statusEl = document.getElementById('status');
+
+function setStatus(message, isError=false){
+  statusEl.textContent = message;
+  statusEl.classList.toggle('error', isError);
+}
+
+/* 生成 6 个手动输入框（自下→上） */
+const inputsDiv = document.getElementById('manual-inputs');
+const inputLabels = ['初爻','二爻','三爻','四爻','五爻','上爻'];
+for (let i=0;i<6;i++){
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.placeholder = inputLabels[i];
+  inp.inputMode = 'numeric';
+  inp.maxLength = 1;
+  inp.autocomplete = 'off';
+  inp.setAttribute('aria-label', `${inputLabels[i]}（请输入 6-9）`);
+  inputsDiv.appendChild(inp);
+}
+
+function normalizeValue(value){
+  const cleaned = value.replace(/[^0-9]/g, '').slice(0,1);
+  return cleaned;
+}
+
+function isValidLineValue(value){
+  return ["6","7","8","9"].includes(value);
+}
+
+function attachInputHandlers(){
+  const inputs = Array.from(document.querySelectorAll('#manual-inputs input'));
+  inputs.forEach((input, index) => {
+    input.addEventListener('input', () => {
+      const cleaned = normalizeValue(input.value);
+      input.value = cleaned;
+      if (cleaned && !isValidLineValue(cleaned)){
+        setStatus('仅支持输入 6、7、8、9（自下→上）。', true);
+      } else {
+        setStatus('');
+      }
+      if (isValidLineValue(cleaned) && index < inputs.length - 1){
+        inputs[index + 1].focus();
+      }
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter'){
+        event.preventDefault();
+        document.getElementById('btn-apply').click();
+      }
+    });
+  });
+}
+
+/* 工具：投币一次，返回 6/7/8/9 */
+function castOneLine(){
+  const coins = [0,0,0].map(()=> Math.random()<0.5 ? 2 : 3); // 背=2，面=3
+  const sum = coins[0]+coins[1]+coins[2];
+  return sum; // 6/7/8/9
+}
+
+/* 工具：由 6 值数组 → 二进制线（阴0/阳1），并标注动爻 */
+function valuesToBinary(linesVals){
+  // 自下而上 → 同顺序生成
+  const bin = linesVals.map(v => (v===7||v===9)?1:0); // 阳=1，阴=0
+  const mov = linesVals.map(v => (v===6||v===9)); // 动爻
+  return {bin, mov};
+}
+
+/* 工具：由二进制六爻 → 上下卦名 & 文王序编号与卦名 */
+function sixToHexInfo(bin6){
+  // 下卦 bits：索引 0..2；上卦 bits：索引 3..5
+  const lowBits = ""+bin6[0]+bin6[1]+bin6[2];
+  const upBits  = ""+bin6[3]+bin6[4]+bin6[5];
+  const lowerName = TRIGRAM_BITS_TO_NAME[lowBits];
+  const upperName = TRIGRAM_BITS_TO_NAME[upBits];
+  const key = `${upperName}-${lowerName}`;
+  const numName = UPLOW_TO_NUM_NAME[key] || [null,"未知"];
+  return {upperName, lowerName, num:numName[0], name:numName[1]};
+}
+
+/* 工具：由二进制六爻 → Unicode 卦符号（䷀..䷿） */
+function unicodeCharForNum(n){
+  if(!n) return "—";
+  const base = 0x4DC0; // ䷀
+  return String.fromCharCode(base + (n-1));
+}
+
+/* 渲染 6 条线（顶→底显示） */
+function renderLines(container, bin6){
+  container.innerHTML = "";
+  for (let i=5;i>=0;i--){
+    const line = document.createElement('div');
+    line.className = "line " + (bin6[i]===1?"yang":"yin");
+    container.appendChild(line);
+  }
+}
+
+/* 主流程：由 6 值→显示本卦与变卦 */
+function renderAll(linesVals){
+  const {bin, mov} = valuesToBinary(linesVals);
+  // 本卦
+  const infoPrim = sixToHexInfo(bin);
+  document.getElementById('hex-char-prim').textContent = unicodeCharForNum(infoPrim.num);
+  renderLines(document.getElementById('lines-prim'), bin);
+  document.getElementById('num-prim').textContent = infoPrim.num ?? "—";
+  document.getElementById('name-prim').textContent = infoPrim.name ?? "—";
+  document.getElementById('upper-prim').textContent = infoPrim.upperName ?? "—";
+  document.getElementById('lower-prim').textContent = infoPrim.lowerName ?? "—";
+  document.getElementById('judg-prim').textContent = JUDGMENTS[infoPrim.num] ?? "—";
+  document.getElementById('meta-prim').textContent = "动爻位置（自下→上）：" + mov.map(m=>m?"动":"静").join(" | ");
+
+  // 变卦：6→阳，9→阴（其余不变）
+  const binRel = bin.slice();
+  for(let i=0;i<6;i++){
+    // 值为 6 的位置（本为阴0）变为阳1；值为 9 的位置（本为阳1）变为阴0
+    if(linesVals[i]===6){ binRel[i]=1; }
+    if(linesVals[i]===9){ binRel[i]=0; }
+  }
+  const infoRel = sixToHexInfo(binRel);
+  document.getElementById('hex-char-rel').textContent = unicodeCharForNum(infoRel.num);
+  renderLines(document.getElementById('lines-rel'), binRel);
+  document.getElementById('num-rel').textContent = infoRel.num ?? "—";
+  document.getElementById('name-rel').textContent = infoRel.name ?? "—";
+  document.getElementById('upper-rel').textContent = infoRel.upperName ?? "—";
+  document.getElementById('lower-rel').textContent = infoRel.lowerName ?? "—";
+  document.getElementById('judg-rel').textContent = JUDGMENTS[infoRel.num] ?? "—";
+  document.getElementById('meta-rel').textContent = "（变卦由动爻所致）";
+}
+
+/* 事件：起卦（自动 6 次） */
+document.getElementById('btn-cast').addEventListener('click', ()=>{
+  const vals = [];
+  for(let i=0;i<6;i++){ vals.push(castOneLine()); }
+  // 同步到输入框
+  document.querySelectorAll('#manual-inputs input').forEach((inp,idx)=>{ inp.value = vals[idx]; });
+  setStatus('已自动生成六爻。');
+  renderAll(vals);
+});
+
+/* 事件：清空 */
+document.getElementById('btn-reset').addEventListener('click', ()=>{
+  document.querySelectorAll('#manual-inputs input').forEach(inp=> inp.value = "");
+  document.querySelectorAll('#num-prim,#name-prim,#upper-prim,#lower-prim,#judg-prim,#meta-prim,#num-rel,#name-rel,#upper-rel,#lower-rel,#judg-rel,#meta-rel').forEach(el=> el.textContent="—");
+  document.getElementById('hex-char-prim').textContent = "—";
+  document.getElementById('hex-char-rel').textContent = "—";
+  document.getElementById('lines-prim').innerHTML = "";
+  document.getElementById('lines-rel').innerHTML = "";
+  setStatus('已清空。');
+});
+
+/* 事件：按手动录入生成 */
+document.getElementById('btn-apply').addEventListener('click', ()=>{
+  const vals = [];
+  let ok = true;
+  const ins = document.querySelectorAll('#manual-inputs input');
+  for(let i=0;i<6;i++){
+    const v = parseInt(ins[i].value,10);
+    if([6,7,8,9].includes(v)){ vals.push(v); } else { ok=false; break; }
+  }
+  if(!ok){
+    setStatus("请输入 6、7、8、或 9（自下→上）。", true);
+    return;
+  }
+  setStatus('已按手动输入生成。');
+  renderAll(vals);
+});
+
+attachInputHandlers();
+
+/* 初始：画空的 6 条线方便布局 */
+renderLines(document.getElementById('lines-prim'), [1,1,1,1,1,1]);
+renderLines(document.getElementById('lines-rel'), [0,0,0,0,0,0]);
+</script>
+</body>
+</html>
